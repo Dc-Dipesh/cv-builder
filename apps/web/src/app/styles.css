@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * White sheets on a cool desk. Europass blue is the only accent; amber always and only means
+ * money that is owed.
+ */
+:root {
+  --desk: #f2f4f8;
+  --sheet: #ffffff;
+  --ink: #16202e;
+  --ink-soft: #566378;
+  --blue: #0e4194;
+  --blue-wash: #e7edf8;
+  --line: #d8dee8;
+  --line-strong: #bdc7d5;
+  --owed: #94470a;
+  --owed-wash: #fdf1e0;
+  --good: #17643e;
+  --good-wash: #e5f4eb;
+  --bad: #b02318;
+  --bad-wash: #fdeceb;
+
+  /* Validated pair: passes lightness, chroma, contrast and colour-vision checks on white. */
+  --chart-collected: #1d4ed8;
+  --chart-charged: #b45309;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif;
+
+  --color-background: var(--desk);
+  --color-foreground: var(--ink);
+  --color-card: var(--sheet);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--sheet);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e9edf3;
+  --color-secondary-foreground: var(--ink);
+  --color-muted: #eef1f6;
+  --color-muted-foreground: var(--ink-soft);
+  --color-accent: var(--blue-wash);
+  --color-accent-foreground: var(--blue);
+  --color-destructive: var(--bad);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: #3f72cf;
+
+  --color-owed: var(--owed);
+  --color-owed-wash: var(--owed-wash);
+  --color-good: var(--good);
+  --color-good-wash: var(--good-wash);
+  --color-bad: var(--bad);
+  --color-bad-wash: var(--bad-wash);
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  --shadow-page: 0 1px 2px rgb(22 32 46 / 0.08), 0 12px 32px -12px rgb(22 32 46 / 0.22);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-[0.9375rem] leading-normal text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight text-balance;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label[for] {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

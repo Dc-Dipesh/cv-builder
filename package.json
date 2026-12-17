@@ -1,0 +1,50 @@
+{
+  "name": "europass-cv-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "db:start": "node scripts/local-db.mjs start",
+    "db:stop": "node scripts/local-db.mjs stop",
+    "db:status": "node scripts/local-db.mjs status",
+    "db:migrate": "npm run db:migrate -w @europass/api",
+    "db:seed": "npm run build -w @europass/shared && npm run db:seed -w @europass/api",
+    "dev": "npm run build -w @europass/shared && concurrently -k -n shared,api,web -c gray,blue,green \"npm run dev -w @europass/shared\" \"npm run dev -w @europass/api\" \"npm run dev -w @europass/web\"",
+    "dev:lan": "npm run build -w @europass/shared && concurrently -k -n shared,api,web -c gray,blue,green \"npm run dev -w @europass/shared\" \"npm run dev -w @europass/api\" \"npm run dev:lan -w @europass/web\"",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run build -w @europass/shared && npm run build -w @europass/api",
+    "build:web": "npm run build -w @europass/web",
+    "start:api": "npm run start:prod -w @europass/api",
+    "typecheck": "npm run build -w @europass/shared && npm run typecheck -w @europass/api && npm run typecheck -w @europass/web && tsc -p e2e",
+    "lint": "oxlint --deny-warnings .",
+    "test": "npm run test -w @europass/shared && npm run test -w @europass/api && npm run test -w @europass/web",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.19.0",
+    "concurrently": "^9.2.1",
+    "dotenv": "^17.2.3",
+    "oxlint": "^1.97.0",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    },
+    "@nestjs/cli": {
+      "minimatch": "11.0.13"
+    }
+  }
+}
