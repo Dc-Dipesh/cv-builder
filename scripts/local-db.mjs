@@ -33,17 +33,12 @@ function findBinDir() {
   return found;
 }
 
+/** Null when the variable is empty or names a database elsewhere, such as Neon. */
 function localUrl(name) {
   const value = process.env[name];
-  if (!value) {
-    console.error(`${name} is not set. Run "npm run setup" first.`);
-    process.exit(1);
-  }
+  if (!value) return null;
   const url = new URL(value);
-  if (!['127.0.0.1', 'localhost'].includes(url.hostname)) {
-    console.error(`${name} points at ${url.hostname}, not at this machine. Nothing to start.`);
-    process.exit(1);
-  }
+  if (!['127.0.0.1', 'localhost'].includes(url.hostname)) return null;
   return {
     port: url.port || '5432',
     user: decodeURIComponent(url.username),
@@ -58,7 +53,16 @@ const isRunning = () =>
   existsSync(dataDir) && spawnSync(tool('pg_ctl'), ['status', '-D', dataDir]).status === 0;
 
 function start() {
-  const main = localUrl('DATABASE_URL');
+  // The app may use a hosted database while the tests keep using this one.
+  const databases = ['DATABASE_URL', 'TEST_DATABASE_URL'].map(localUrl).filter(Boolean);
+  const [main] = databases;
+  if (!main) {
+    console.error(
+      'Neither DATABASE_URL nor TEST_DATABASE_URL points at this machine. Nothing to start.\n' +
+        'If .env is missing, run "npm run setup" first.',
+    );
+    process.exit(1);
+  }
   if (!existsSync(join(dataDir, 'PG_VERSION'))) {
     mkdirSync(join(root, '.local'), { recursive: true });
     const passwordFile = join(root, '.local', 'pgpass.tmp');
@@ -87,9 +91,7 @@ function start() {
   }
   const env = { ...process.env, PGPASSWORD: main.password };
   const connection = ['-h', '127.0.0.1', '-p', main.port, '-U', main.user];
-  for (const name of ['DATABASE_URL', 'TEST_DATABASE_URL']) {
-    if (!process.env[name]) continue;
-    const { database } = localUrl(name);
+  for (const { database } of databases) {
     const query = `SELECT 1 FROM pg_database WHERE datname = '${database.replaceAll("'", "''")}'`;
     const exists = execFileSync(tool('psql'), [...connection, '-d', 'postgres', '-tAc', query], {
       env,

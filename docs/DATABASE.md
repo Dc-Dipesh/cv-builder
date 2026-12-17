@@ -40,8 +40,28 @@ npm run db:migrate:dev -w @europass/api -- --name what_changed  # create, in dev
 The checks and triggers are written by hand in the first migration, because Prisma's schema cannot
 express them. Keep them in mind when a later migration recreates one of those tables.
 
-Migrations need a direct connection. If `DATABASE_URL` goes through a transaction pooler, set
-`DIRECT_DATABASE_URL` as well.
+Migrations need a direct connection. With Neon, it is worked out from `DATABASE_URL`. If `DATABASE_URL`
+goes through another transaction pooler, set `DIRECT_DATABASE_URL` as well.
+
+## Neon
+
+`.neon` (not in Git) says which Neon project and branch this folder is linked to, and
+[`neon.ts`](../neon.ts) holds the settings for new branches. To link another computer, sign in with
+`neon login`, then run:
+
+```sh
+neon link --org-id <organization> --project-id <project>
+```
+
+That writes `DATABASE_URL` to `.env`. To try something without touching the live data, work on a copy:
+
+```sh
+neon checkout dev --create   # .env now points at a copy, which is deleted after 7 days
+neon checkout production     # back to the live data
+```
+
+Restart the app after either command. The automated tests never use Neon: they erase the local database
+in `TEST_DATABASE_URL`.
 
 ## Backups
 

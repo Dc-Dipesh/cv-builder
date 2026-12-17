@@ -366,7 +366,7 @@ test('a deactivated user is signed out and cannot come back', async () => {
   await admin.getByRole('link', { name: USER.name }).click();
   await admin.getByRole('button', { name: 'Deactivate' }).click();
   await admin.getByRole('alertdialog').getByRole('button', { name: 'Deactivate' }).click();
-  await expect(admin.getByRole('button', { name: 'Activate' })).toBeVisible();
+  await expect(admin.getByRole('button', { name: 'Activate', exact: true })).toBeVisible();
 
   await user.goto('/billing');
   await expect(user.getByRole('heading', { name: 'Sign in' })).toBeVisible();

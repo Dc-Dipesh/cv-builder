@@ -32,8 +32,8 @@ database with daily backups.
 
 ## 1. Database and storage
 
-1. Create a Neon project in a region near the API. Copy two connection strings: the pooled one for
-   `DATABASE_URL`, the direct one for `DIRECT_DATABASE_URL`.
+1. Create a Neon project in a region near the API. Copy the pooled connection string for
+   `DATABASE_URL`. Leave `DIRECT_DATABASE_URL` empty: it is worked out from the pooled one.
 2. In Supabase, create a **private** bucket. Under the storage settings, enable the S3 connection and
    create an access key. This gives you the endpoint, region, key and secret.
 

@@ -27,7 +27,8 @@ To let others on your network use it, add your address to `WEB_ORIGINS` in `.env
 `http://localhost:5173,http://192.168.1.20:5173`, and start it with `npm run dev:lan`. This is for trying
 it out: the connection is not encrypted, so passwords can be read by others on that network.
 
-To use another PostgreSQL, set `DATABASE_URL` in `.env` and skip `db:start`.
+To use another PostgreSQL, set `DATABASE_URL` in `.env`. Only the tests need `db:start` then. For Neon, see
+[Database](docs/DATABASE.md#neon).
 
 ## Commands
 

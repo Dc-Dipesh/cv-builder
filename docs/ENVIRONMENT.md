@@ -11,7 +11,7 @@ list of problems if something is missing or wrong.
 | `NODE_ENV` | `development` | Set `production` on the host. It makes the cookie HTTPS-only. Do not put it in `.env`: Vite reads that file and would build the web app with the slower development version of React |
 | `PORT` | `4000` | Most hosts set it themselves |
 | `DATABASE_URL` | required | `postgresql://…` |
-| `DIRECT_DATABASE_URL` | `DATABASE_URL` | For migrations, when `DATABASE_URL` uses a pooler |
+| `DIRECT_DATABASE_URL` | `DATABASE_URL` | For migrations, when `DATABASE_URL` uses a pooler. Not needed with Neon |
 | `DATABASE_POOL_SIZE` | `10` | Connections per API process |
 | `JWT_ACCESS_SECRET` | required | At least 32 random characters. Changing it makes open pages renew their session |
 | `JWT_ACCESS_TTL_SECONDS` | `900` | |
