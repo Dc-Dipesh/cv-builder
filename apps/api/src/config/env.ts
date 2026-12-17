@@ -43,7 +43,7 @@ const envSchema = z
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
     REPORT_TIMEZONE: timeZone.default('Asia/Kathmandu'),
     SWAGGER_ENABLED: flag(false),
-    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_DRIVER: z.enum(['database', 'local', 's3']).default('database'),
     STORAGE_LOCAL_DIR: z
       .string()
       .default('.local/uploads')
@@ -73,8 +73,19 @@ export function loadEnvFiles(): void {
   });
 }
 
+/** On Vercel, the web app has the same addresses as the API, and Vercel tells us what they are. */
+function ownVercelOrigins(source: NodeJS.ProcessEnv): string {
+  return [source.VERCEL_PROJECT_PRODUCTION_URL, source.VERCEL_BRANCH_URL, source.VERCEL_URL]
+    .filter(Boolean)
+    .map((host) => `https://${host}`)
+    .join(',');
+}
+
 export function parseEnv(source: NodeJS.ProcessEnv): Env {
-  const result = envSchema.safeParse(source);
+  const result = envSchema.safeParse({
+    ...source,
+    WEB_ORIGINS: source.WEB_ORIGINS || ownVercelOrigins(source),
+  });
   if (result.success) return result.data;
   const problems = result.error.issues.map(
     (issue) => `  ${issue.path.join('.')}: ${issue.message}`,

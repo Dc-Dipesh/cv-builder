@@ -1,6 +1,4 @@
 // Settings shared by the API server started for the tests and the tests themselves.
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
@@ -38,8 +36,7 @@ export function apiEnvironment() {
     TRUST_PROXY_HOPS: '1',
     RATE_LIMIT_PER_MINUTE: '10000',
     REPORT_TIMEZONE: 'Asia/Kathmandu',
-    STORAGE_DRIVER: 'local',
-    STORAGE_LOCAL_DIR: mkdtempSync(join(tmpdir(), 'cv-e2e-')),
+    STORAGE_DRIVER: 'database',
     ADMIN_EMAIL: ADMIN.email,
     ADMIN_PASSWORD: ADMIN.password,
     ADMIN_NAME: ADMIN.name,

@@ -246,6 +246,26 @@ model PricingSetting {
   @@map("pricing_settings")
 }
 
+/// Uploaded photos, for STORAGE_DRIVER=database. cvs.photo_key holds the key.
+model StoredFile {
+  key         String   @id
+  contentType String   @map("content_type") @db.VarChar(100)
+  body        Bytes
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("stored_files")
+}
+
+/// Recent sign-in attempts, counted here so that every copy of the API sees the same number.
+model RateLimit {
+  /// A hash of the route, address and email.
+  key      String   @id @db.VarChar(64)
+  hits     Int
+  resetsAt DateTime @map("resets_at") @db.Timestamptz(3)
+
+  @@map("rate_limits")
+}
+
 model AuditLog {
   id         String   @id @default(uuid(7)) @db.Uuid
   actorId    String?  @map("actor_id") @db.Uuid

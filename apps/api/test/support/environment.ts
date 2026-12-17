@@ -1,6 +1,3 @@
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { testDatabaseUrl } from './test-database.js';
 
 Object.assign(process.env, {
@@ -14,6 +11,5 @@ Object.assign(process.env, {
   RATE_LIMIT_PER_MINUTE: '100000',
   REPORT_TIMEZONE: 'Asia/Kathmandu',
   SWAGGER_ENABLED: 'true',
-  STORAGE_DRIVER: 'local',
-  STORAGE_LOCAL_DIR: mkdtempSync(join(tmpdir(), 'europass-test-')),
+  STORAGE_DRIVER: 'database',
 });

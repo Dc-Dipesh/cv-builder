@@ -1,5 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { AppConfig } from '../config/config.module.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { DatabaseStorage } from './database-storage.js';
 import { LocalStorage } from './local-storage.js';
 import { ObjectStorage } from './object-storage.js';
 import { S3Storage } from './s3-storage.js';
@@ -8,8 +10,9 @@ import { S3Storage } from './s3-storage.js';
   providers: [
     {
       provide: ObjectStorage,
-      inject: [AppConfig],
-      useFactory: ({ env, isProduction }: AppConfig): ObjectStorage => {
+      inject: [AppConfig, PrismaService],
+      useFactory: ({ env, isProduction }: AppConfig, prisma: PrismaService): ObjectStorage => {
+        if (env.STORAGE_DRIVER === 'database') return new DatabaseStorage(prisma);
         if (env.STORAGE_DRIVER === 's3') {
           return new S3Storage({
             endpoint: env.S3_ENDPOINT,

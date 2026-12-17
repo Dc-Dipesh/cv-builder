@@ -56,7 +56,8 @@ export class Harness {
     // TRUNCATE skips the row triggers that otherwise make financial history permanent.
     await this.prisma.$executeRaw`
       TRUNCATE roles, users, refresh_tokens, cv_templates, cvs, cv_downloads, cv_charges,
-               payments, payment_allocations, pricing_settings, audit_logs RESTART IDENTITY CASCADE`;
+               payments, payment_allocations, pricing_settings, audit_logs, stored_files,
+               rate_limits RESTART IDENTITY CASCADE`;
     await seedReferenceData(this.prisma, PRICE);
   }
 

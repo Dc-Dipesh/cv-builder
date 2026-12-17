@@ -22,9 +22,11 @@ export class ApiError extends Error {
         const { statusCode, code, message, details } = body.data;
         return new ApiError(message, statusCode, code as ErrorCode, details);
       }
-      // A proxy or host answered instead of the API, usually because it is restarting.
+      // The host answered instead of the API: it refused a large file, or the API is restarting.
       return new ApiError(
-        'The server is not responding properly. Wait a moment and try again.',
+        error.response.status === 413
+          ? 'That file is too large. Choose a smaller one.'
+          : 'The server is not responding properly. Wait a moment and try again.',
         error.response.status,
         'INTERNAL',
       );

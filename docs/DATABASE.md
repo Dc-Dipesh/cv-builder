@@ -15,6 +15,8 @@ PostgreSQL, through Prisma. The schema is in `apps/api/prisma/schema.prisma`.
 | `payment_allocations` | Which payment paid how much of which charge |
 | `pricing_settings` | All prices so far. The newest applies |
 | `audit_logs` | The activity log |
+| `stored_files` | Profile photos |
+| `rate_limits` | Sign-in attempts of the last minute, shared by all copies of the API |
 
 ## Rules the database enforces
 
@@ -66,4 +68,4 @@ in `TEST_DATABASE_URL`.
 ## Backups
 
 Nothing in this project backs up the database. Before real use, turn on the provider's backups or
-schedule `pg_dump`, and try a restore once. The photos are in the S3 bucket and need their own copy.
+schedule `pg_dump`, and try a restore once. The photos are in the database, so they are part of it.

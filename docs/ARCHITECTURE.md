@@ -4,12 +4,15 @@
 Browser ── web app (static files)
    │         creates the PDF itself
    │
-   └── /api ── NestJS API ── PostgreSQL   accounts, CVs, charges, payments, activity log
-                    └─────── S3 bucket    profile photos
+   └── /api ── NestJS API ── PostgreSQL   accounts, CVs, photos, charges, payments, activity log
 ```
 
-The web app is static. The API is an ordinary long-running Node.js process. The browser never talks
-to the database or the photo storage directly.
+The web app is static. The browser never talks to the database directly.
+
+On a computer or server, the API runs as a normal process (`main.ts`). On Vercel, it is a function that
+is started when requests arrive, possibly several times at once (`serverless.ts`). So nothing that has to
+last or be shared may live in memory or on disk: photos and the count of sign-in attempts are in the
+database. The setup is the same for both (`configure-app.ts`).
 
 ## Who decides what
 

@@ -72,6 +72,28 @@ describe('sign in', () => {
       .expect(200);
   });
 
+  it('counts attempts across every running copy of the API', async () => {
+    const victim = await t.createAccount('USER');
+    const other = await Harness.start();
+    try {
+      const attempt = (copy: Harness, password: string) =>
+        copy.http.post('/api/auth/login').send({ email: victim.email, password });
+      // Creating the account signed in once already.
+      for (let count = 0; count < 9; count += 1) {
+        await attempt(count % 2 ? other : t, 'Wrong-Password-1').expect(401);
+      }
+      await attempt(t, PASSWORD).expect(429);
+      const blocked = await attempt(other, PASSWORD).expect(429);
+      expect(Number(blocked.get('Retry-After'))).toBeGreaterThan(0);
+
+      // A minute later, the count starts again.
+      await t.prisma.$executeRaw`UPDATE rate_limits SET resets_at = now() - interval '1 second'`;
+      await attempt(other, PASSWORD).expect(200);
+    } finally {
+      await other.stop();
+    }
+  });
+
   it.each(['register', 'signup', 'sign-up'])('has no public /auth/%s endpoint', async (path) => {
     await t.http.post(`/api/auth/${path}`).send({}).expect(404);
   });

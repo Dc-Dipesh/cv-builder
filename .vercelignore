@@ -1,0 +1,25 @@
+# What "vercel deploy" must not upload. It does not read .gitignore.
+.env
+.env.*
+.local
+.neon
+node_modules
+dist
+coverage
+*.log
+*.tsbuildinfo
+apps/api/src/generated
+apps/api/.agents
+apps/api/.claude
+apps/api/.windsurf
+e2e
+docs
+pnpm-lock.yaml
+test-results
+playwright-report
+
+# Vercel skips every folder called "cvs", the name of an old version control system.
+!apps/api/src/cvs
+!apps/api/src/cvs/**
+!apps/web/src/features/cvs
+!apps/web/src/features/cvs/**

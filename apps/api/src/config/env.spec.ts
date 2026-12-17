@@ -23,6 +23,22 @@ describe('parseEnv', () => {
     );
   });
 
+  it('knows its own addresses on Vercel, unless others are given', () => {
+    const vercel = {
+      ...valid,
+      WEB_ORIGINS: '',
+      VERCEL_PROJECT_PRODUCTION_URL: 'cv.example.com',
+      VERCEL_URL: 'cv-abc123.vercel.app',
+    };
+    expect(parseEnv(vercel).WEB_ORIGINS).toEqual([
+      'https://cv.example.com',
+      'https://cv-abc123.vercel.app',
+    ]);
+    expect(parseEnv({ ...vercel, WEB_ORIGINS: 'https://other.example.com' }).WEB_ORIGINS).toEqual([
+      'https://other.example.com',
+    ]);
+  });
+
   it('needs bucket credentials for S3 storage', () => {
     expect(() => parseEnv({ ...valid, STORAGE_DRIVER: 's3', S3_BUCKET: 'photos' })).toThrow(
       /S3_REGION[\s\S]*S3_ACCESS_KEY_ID/,

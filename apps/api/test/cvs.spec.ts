@@ -1,6 +1,7 @@
 import { type CvDetail, type CvSummary, emptyCvData } from '@europass/shared';
 import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { MAX_PHOTO_BYTES } from '../src/cvs/cvs.controller.js';
 import { ObjectStorage } from '../src/storage/object-storage.js';
 import { type Account, Harness } from './support/harness.js';
 
@@ -219,6 +220,7 @@ describe('photographs', () => {
     const { body } = await t.as(user).delete(`/cvs/${cv.id}/photo`).expect(200);
     expect(body.photoVersion).toBeNull();
     expect(await storage.get(second ?? '')).toBeNull();
+    expect(await t.prisma.storedFile.count()).toBe(0);
     await t.as(user).get(`/cvs/${cv.id}/photo`).expect(404);
   });
 
@@ -228,7 +230,7 @@ describe('photographs', () => {
     await upload(cv.id, Buffer.from(svg), 'me.png').expect(400);
     await upload(cv.id, Buffer.from('not an image'), 'me.jpg').expect(400);
     await t.as(user).post(`/cvs/${cv.id}/photo`).expect(400);
-    await upload(cv.id, Buffer.alloc(5 * 1024 * 1024 + 1)).expect(413);
+    await upload(cv.id, Buffer.alloc(MAX_PHOTO_BYTES + 1)).expect(413);
     expect(await storedPhotos()).toEqual([null]);
   });
 });

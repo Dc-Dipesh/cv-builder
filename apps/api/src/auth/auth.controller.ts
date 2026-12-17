@@ -15,6 +15,7 @@ import { ApiAuthenticated, ApiResult } from '../common/api-docs.js';
 import { AppConfig } from '../config/config.module.js';
 import { AllowPendingPasswordChange, type AuthUser, CurrentUser, Public } from './auth-user.js';
 import { AuthService, type SessionWithCookie } from './auth.service.js';
+import { ATTEMPTS_PER_MINUTE } from './shared-throttler-storage.js';
 import type { ClientInfo } from './tokens.service.js';
 import { TrustedOriginGuard } from './trusted-origin.guard.js';
 
@@ -39,7 +40,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: ATTEMPTS_PER_MINUTE, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
   @ApiOperation({ summary: 'Sign in. Sets the refresh token as an HttpOnly cookie.' })
@@ -84,7 +85,7 @@ export class AuthController {
 
   @ApiAuthenticated()
   @AllowPendingPasswordChange()
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: ATTEMPTS_PER_MINUTE, ttl: 60_000 } })
   @Post('change-password')
   @HttpCode(200)
   @ApiOperation({ summary: 'Change your own password. Signs out every other device.' })

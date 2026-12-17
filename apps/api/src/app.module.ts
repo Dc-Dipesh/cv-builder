@@ -5,11 +5,13 @@ import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { AppThrottlerGuard } from './auth/app-throttler.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
+import { SharedThrottlerStorage } from './auth/shared-throttler-storage.js';
 import { BillingModule } from './billing/billing.module.js';
 import { AppConfig, ConfigModule } from './config/config.module.js';
 import { CvTemplatesModule } from './cv-templates/cv-templates.module.js';
 import { CvsModule } from './cvs/cvs.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { PrismaService } from './database/prisma.service.js';
 import { DownloadsModule } from './downloads/downloads.module.js';
 import { HealthController } from './health/health.controller.js';
 import { PaymentsModule } from './payments/payments.module.js';
@@ -23,8 +25,11 @@ import { UsersModule } from './users/users.module.js';
     ConfigModule,
     DatabaseModule,
     ThrottlerModule.forRootAsync({
-      inject: [AppConfig],
-      useFactory: ({ env }: AppConfig) => [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
+      inject: [AppConfig, PrismaService],
+      useFactory: ({ env }: AppConfig, prisma: PrismaService) => ({
+        throttlers: [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
+        storage: new SharedThrottlerStorage(prisma),
+      }),
     }),
     AuditLogsModule,
     AuthModule,

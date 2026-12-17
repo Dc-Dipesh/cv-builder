@@ -35,7 +35,8 @@ import { Roles } from '../roles/roles.decorator.js';
 import { CvPhotosService } from './cv-photos.service.js';
 import { CvsService } from './cvs.service.js';
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+/** Vercel refuses requests above 4.5 MB before they get here, with an answer nobody understands. */
+export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 @ApiTags('CVs')
 @ApiAuthenticated()

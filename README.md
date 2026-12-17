@@ -48,6 +48,7 @@ To use another PostgreSQL, set `DATABASE_URL` in `.env`. Only the tests need `db
 | `apps/web` | React app: Vite, TanStack Router and Query, Tailwind, shadcn/ui |
 | `apps/api` | NestJS REST API with Prisma and PostgreSQL |
 | `packages/shared` | Schemas, types and money functions that both sides use |
+| `api` | One file that runs the API on Vercel |
 | `e2e` | Playwright tests of the complete system |
 | `docs` | The documents below |
 
